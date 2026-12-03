@@ -1,0 +1,117 @@
+---
+title: "RedVentas: lo que aprendí construyendo un marketplace para Cuba"
+pubDate: 2026-11-26T12:00:00Z
+description: "Tres monedas sin cambio oficial, conexiones que se cortan y proveedores que no atienden al país. Las decisiones de arquitectura detrás de RedVentas y por qué las tomé."
+author: "Yainier Martínez Ruben"
+authorImage: "/profile_new.webp"
+image: "/blog/redventas-cover.webp"
+category: "Arquitectura de Software"
+tags: ["laravel", "arquitectura", "marketplace", "astro", "postgresql"]
+---
+
+import MarketToday from '../../../components/blog/redventas/MarketToday';
+import Constraints from '../../../components/blog/redventas/Constraints';
+import TrustDemo from '../../../components/blog/redventas/TrustDemo';
+import AskDontTrust from '../../../components/blog/redventas/AskDontTrust';
+import FallbackSwitches from '../../../components/blog/redventas/FallbackSwitches';
+import StatGrid from '../../../components/blog/redventas/StatGrid';
+
+
+Desde hace un tiempo he estado trabajando en un proyecto personal, [RedVentas](https://redventas.com), un marketplace para el comercio privado cubano: comercios verificados, transportistas, anuncios entre particulares y un nivel de confianza que acompaña a cada cuenta. Abre al público el 1 de enero de 2027.
+
+Un marketplace parece un problema resuelto. Hay plantillas, hay SaaS y hay mil tutoriales. Casi ninguno sirve aquí, porque todos dan por hechas tres cosas que en Cuba no existen: una moneda, una pasarela de pago y una conexión estable. Este artículo recoge las decisiones que salieron de ahí. Las escribí una a una mientras las tomaba, como registros de decisión (ADR), y releídas ahora dicen más del proyecto que cualquier diagrama.
+
+## El terreno manda
+
+Antes del código, el punto de partida. Muchos proveedores cubanos no tienen visibilidad a lo largo de la isla: el marketing se hace en grupos de WhatsApp, en Facebook y en otras redes sociales, y cada uno llega hasta donde llegan sus grupos. Quien compra tampoco tiene dónde dejar una reseña, recomendar a alguien o presentar una denuncia que siga ahí con el tiempo. En un chat, todo se pierde con el siguiente mensaje.
+
+<MarketToday client:visible lang="es" />
+
+A eso se suman cuatro condiciones que mandan sobre la técnica:
+
+<Constraints client:visible lang="es" />
+
+Casi todo lo que sigue es consecuencia de alguna de las cuatro.
+
+## La confianza se gana despacio y se pierde de golpe
+
+La primera versión del nivel de confianza era simétrica: un trato roto pesaba lo mismo que uno cumplido. Eso la hacía inútil. A quien tenía historial, una falta apenas le movía la nota, y una estafa probada ni siquiera contaba.
+
+La versión actual es asimétrica a propósito. Cumplir suma poco a poco; una falta demostrada resta bastante más de lo que suma un acierto, y cuanto más grave es, más cuesta recuperarse. Cómo se calcula exactamente se queda dentro de la plataforma: una reputación que se puede calcular desde fuera es una reputación que se puede fabricar.
+
+Dos ideas sí se pueden contar:
+
+1. **Sin historial no hay nota.** Un recién llegado no tiene un cero. Es un desconocido, no alguien poco de fiar, y la interfaz lo dice así.
+2. **La nota no se edita: se deriva.** Nadie le pone un número a nadie. Sale de lo que pasó, y se puede volver a calcular entera cuando cambian las reglas.
+
+<TrustDemo client:visible lang="es" />
+
+## Lo que no puedes medir, no lo cobres
+
+La maqueta de transportistas traía una calculadora: tarifa por kilómetro por distancia, total. Al construirla apareció el problema: la plataforma no podía medir distancias. Las direcciones eran texto libre y la geografía llegaba hasta el municipio.
+
+Estimar entre centros de municipio habría cobrado lo mismo por cruzar la calle que por cruzar la ciudad. Un precio inventado que además se cobra es peor que no tener precio. Así que la tarifa por kilómetro se publica para comparar, y **el importe lo pone quien conoce el viaje**: el transportista cotiza con el origen y el destino delante, y solo cuando el comprador acepta hay compromiso.
+
+Los mapas llegaron después, con OpenStreetMap y OpenRouteService en lugar de Google Maps, que no presta servicio en Cuba. Y con una lección propia: al servicio de rutas solo se le pide la ruta, nunca dónde cae un sitio. Su buscador confundía el municipio Playa con toda La Habana, así que el centro de cada municipio está guardado en la base.
+
+## Cobrar sin pasarela
+
+Sin un procesador de pagos que lo resuelva, cobrar es un flujo de trabajo, no una llamada a una API. La regla que lo ordena es una sola:
+
+> La pasarela se confirma sola. Todo lo que se paga fuera de la plataforma lleva comprobante y lo revisa una persona.
+
+De ahí salen la transferencia en pesos con la foto del comprobante, el pago en cripto a una billetera con el identificador de la operación, y el efectivo, que alguien recoge en mano y que tiene su propio seguimiento: solicitada, agendada, recogida, con la evidencia firmada antes de activar nada.
+
+Dos decisiones sostienen todo lo demás:
+
+- **Un aviso de pago no activa nada por sí mismo.** Lo que llega de fuera se trata como una pista, no como una prueba: antes de activar nada, la plataforma lo confirma por su cuenta con el proveedor.
+- **Un mismo pago no sirve dos veces.** Cada comprobante paga una sola cosa.
+
+<AskDontTrust client:visible lang="es" />
+
+## Encendida funciona; apagada o caída, la plataforma sigue
+
+Cada servicio de fuera —SMS, WhatsApp, pasarelas, verificación de identidad, mapas— es un interruptor en el panel. La regla es la del título, y distingue dos preguntas que al principio eran una: ¿puedo pedirle algo nuevo? y ¿puedo terminar lo que ya está abierto? Apagar un canal de pago no puede dejar sin plan a quien ya pagó.
+
+Lo mismo hacia dentro. Cada pieza de la que depende la web tiene un segundo camino: si la principal falla, la web sigue por el respaldo, algo más lenta. Si los avisos en directo no llegan, llegan unos segundos después por otra vía. Si un canal de mensajes falla, el mismo mensaje sale por otro.
+
+<FallbackSwitches client:visible lang="es" />
+
+No es paranoia. Con un equipo pequeño, la diferencia entre «algo va lento» y «no funciona nada» es poder dormir.
+
+## Construir en casa lo que otros alquilan
+
+Varias piezas que en otro proyecto habría contratado sin pensarlo, aquí son propias:
+
+- **Tiempo real:** Laravel Reverb en el servidor en vez de Pusher. Por el socket solo viaja «algo cambió», nunca el contenido; el navegador lo pide a la API. Así un socket caído no pierde nada y no hay texto privado circulando por otro canal.
+- **Errores:** un seguimiento propio dentro del panel en vez de un servicio externo. Dice qué falla, desde cuándo y si algo ya resuelto volvió.
+- **Mapas:** OpenStreetMap con Leaflet.
+
+El criterio no fue «hazlo tú mismo». Fue el riesgo: un proveedor que un día decide no atender al país te tumba una función sin avisar. Lo que se necesitaba cabía en poco código, y lo poco que cabe en poco código no merece una dependencia frágil.
+
+## Quien modera no vende
+
+Un administrador aprueba comercios, valida comprobantes y resuelve denuncias. Si además vende o reparte, decide sobre su propia competencia. La regla se aplica en los dos sentidos: no se puede promover a quien tiene un comercio, y quien administra no puede abrir uno, entrar en el equipo de otro ni ponerse a repartir. Si solo se bloqueara la promoción, bastaría con hacerse administrador primero.
+
+Y para recibir el cargo hace falta identidad verificada: quien lee carnés ajenos y puede expulsar para siempre tiene que poder ser identificado con nombre y documento.
+
+## Las reglas que no se comprueban solas se olvidan
+
+La lección más general no es de dominio. Cada convención del proyecto que importa tiene un test que la vigila, no solo un párrafo que la explica:
+
+- Una cola nueva necesita un worker que la lea. Lo comprueba un test.
+- Un webhook nuevo de un servidor externo tiene que pasar la puerta de antes del lanzamiento. Lo comprueba un test.
+- Los mensajes de validación no pueden dar «de el celular». Lo comprueba un test.
+- Una columna con datos sensibles va cifrada. Lo comprueba un test.
+
+Las reglas escritas en un documento duran lo que dura la memoria de quien las escribió. Las que rompen el build duran lo que el proyecto.
+
+## En cifras
+
+<StatGrid client:visible lang="es" />
+
+## Lo que me llevo
+
+Si tuviera que quedarme con una sola idea: **el contexto es parte de la arquitectura**. Casi ninguna de estas decisiones es la que tomaría para un marketplace en otro país, y casi todas serían un error allí. Cobrar con comprobantes, preguntar en vez de creer, alojar en casa lo que suele alquilarse: nada de eso sale de un libro de patrones. Sale de mirar dónde va a vivir el sistema y quién lo va a usar.
+
+RedVentas abre el 1 de enero. Lo que venga después —lo que aguante, lo que haya que rehacer— lo contaré aquí.

@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ReadingProgress from '../components/ReadingProgress';
 import { dateLocale, type Lang } from '../i18n/utils';
 
 interface Props {
@@ -13,9 +14,10 @@ const { Content } = await post.render();
 ---
 
 <BaseLayout title={post.data.title} description={post.data.description} image={post.data.image} type="article">
+    <ReadingProgress client:load />
     <div class="pt-24 pb-20 bg-light-bg dark:bg-navy-900 min-h-screen">
         <article class="container mx-auto px-6 max-w-4xl">
-            <div class="mb-10 text-center">
+            <div class="post-hero mb-10 text-center">
                 <h1 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-6 leading-tight">
                     {post.data.title}
                 </h1>
@@ -47,3 +49,22 @@ const { Content } = await post.render();
         </article>
     </div>
 </BaseLayout>
+
+<style>
+    /* Title, byline and cover rise in one after another on load */
+    .post-hero > * {
+        animation: post-rise 0.7s ease-out both;
+    }
+    .post-hero > :nth-child(2) {
+        animation-delay: 0.12s;
+    }
+    .post-hero > :nth-child(3) {
+        animation-delay: 0.24s;
+    }
+    @keyframes post-rise {
+        from {
+            opacity: 0;
+            transform: translateY(18px);
+        }
+    }
+</style>
