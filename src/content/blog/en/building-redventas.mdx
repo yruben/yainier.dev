@@ -1,0 +1,117 @@
+---
+title: "RedVentas: what I learned building a marketplace for Cuba"
+pubDate: 2026-11-26T12:00:00Z
+description: "Three currencies with no official exchange rate, connections that drop and providers that won't serve the country. The architecture decisions behind RedVentas, and why I made them."
+author: "Yainier Martínez Ruben"
+authorImage: "/profile_new.webp"
+image: "/blog/redventas-cover.webp"
+category: "Software Architecture"
+tags: ["laravel", "architecture", "marketplace", "astro", "postgresql"]
+---
+
+import MarketToday from '../../../components/blog/redventas/MarketToday';
+import Constraints from '../../../components/blog/redventas/Constraints';
+import TrustDemo from '../../../components/blog/redventas/TrustDemo';
+import AskDontTrust from '../../../components/blog/redventas/AskDontTrust';
+import FallbackSwitches from '../../../components/blog/redventas/FallbackSwitches';
+import StatGrid from '../../../components/blog/redventas/StatGrid';
+
+
+For a while now I've been working on a personal project, [RedVentas](https://redventas.com), a marketplace for Cuba's private businesses: verified stores, couriers, classifieds between individuals and a trust level attached to every account. It opens to the public on January 1, 2027.
+
+A marketplace looks like a solved problem. There are templates, SaaS products and a thousand tutorials. Almost none of them work here, because they all assume three things Cuba doesn't have: one currency, a payment gateway and a stable connection. This article collects the decisions that came out of that. I wrote them down one by one as I made them, as architecture decision records (ADRs), and rereading them now says more about the project than any diagram.
+
+## The ground decides
+
+Before any code, the starting point. Many Cuban sellers have no visibility across the island: marketing happens in WhatsApp groups, on Facebook and on other social networks, and each seller reaches only as far as their groups do. Buyers, for their part, have nowhere to leave a review, recommend someone or file a report that is still there over time. In a chat, everything is lost with the next message.
+
+<MarketToday client:visible lang="en" />
+
+On top of that come four conditions that rule over the technical side:
+
+<Constraints client:visible lang="en" />
+
+Almost everything below follows from one of those four.
+
+## Trust is earned slowly and lost at once
+
+The first version of the trust level was symmetric: a broken deal weighed the same as a fulfilled one. That made it useless. For anyone with a track record, a fault barely moved the score, and a proven scam didn't even count.
+
+The current version is asymmetric on purpose. Keeping your word adds up little by little; a proven fault takes away much more than a success adds, and the more serious it is, the harder it is to recover. How exactly it is computed stays inside the platform: a reputation you can calculate from the outside is a reputation you can manufacture.
+
+Two ideas can be shared:
+
+1. **No history, no score.** A newcomer doesn't get a zero. They are unknown, not untrustworthy, and the interface says so.
+2. **The score isn't edited: it's derived.** Nobody assigns anyone a number. It comes out of what happened, and it can be recomputed in full when the rules change.
+
+<TrustDemo client:visible lang="en" />
+
+## If you can't measure it, don't charge for it
+
+The courier mockup came with a calculator: rate per kilometer times distance equals total. Building it exposed the problem: the platform couldn't measure distances. Addresses were free text and geography stopped at the municipality.
+
+Estimating between municipality centers would have charged the same for crossing the street as for crossing the city. A made-up price that actually gets charged is worse than no price. So the per-kilometer rate is published for comparison, and **the amount is set by whoever knows the trip**: the courier quotes with origin and destination in front of them, and there is a commitment only once the buyer accepts.
+
+Maps came later, with OpenStreetMap and OpenRouteService instead of Google Maps, which doesn't serve Cuba. They brought a lesson of their own: the routing service is only ever asked for the route, never for where a place is. Its geocoder confused the municipality of Playa with all of Havana, so each municipality's center is stored in the database.
+
+## Getting paid without a gateway
+
+With no payment processor to take care of it, charging is a workflow, not an API call. One rule organizes it:
+
+> The gateway confirms itself. Anything paid outside the platform carries a receipt and is reviewed by a person.
+
+From that come the peso transfer with a photo of the receipt, the crypto payment to a wallet with the transaction ID, and cash, which someone collects in person and which has its own tracking: requested, scheduled, collected, with signed evidence before anything is activated.
+
+Two decisions hold up everything else:
+
+- **A payment notification activates nothing by itself.** What arrives from outside is treated as a lead, not as proof: before activating anything, the platform confirms it on its own with the provider.
+- **The same payment doesn't count twice.** Each receipt pays for one thing only.
+
+<AskDontTrust client:visible lang="en" />
+
+## Switched on, it works; switched off or down, the platform carries on
+
+Every outside service (SMS, WhatsApp, gateways, identity verification, maps) is a switch in the admin panel. The rule is the one in the heading, and it separates two questions that used to be one: can I ask it for something new, and can I finish what's already open? Switching off a payment channel must not leave someone who already paid without their plan.
+
+The same holds inward. Every piece the site depends on has a second path: if the main one fails, the site carries on through the fallback, a little slower. If live notifications don't arrive, they arrive a few seconds later another way. If a messaging channel fails, the same message goes out through another.
+
+<FallbackSwitches client:visible lang="en" />
+
+This isn't paranoia. With a small team, the difference between "something is slow" and "nothing works" is being able to sleep.
+
+## Building in-house what others rent
+
+Several pieces I would have bought without a second thought on another project are self-hosted here:
+
+- **Real time:** Laravel Reverb on the server instead of Pusher. Only "something changed" travels over the socket, never the content; the browser fetches it from the API. A dropped socket loses nothing, and no private text flows through a second channel.
+- **Errors:** in-house tracking inside the admin panel instead of an outside service. It tells what is failing, since when, and whether something already resolved has come back.
+- **Maps:** OpenStreetMap with Leaflet.
+
+The criterion wasn't "do it yourself". It was risk: a provider that one day decides not to serve the country takes a feature down without warning. What was needed fit in little code, and what fits in little code doesn't deserve a fragile dependency.
+
+## Whoever moderates doesn't sell
+
+An administrator approves stores, validates receipts and resolves reports. If they also sell or deliver, they are ruling on their own competition. The rule applies both ways: you can't promote someone who owns a store, and an administrator can't open one, join another store's team or start delivering. If only the promotion were blocked, becoming an administrator first would be enough.
+
+And the role requires a verified identity: whoever reads other people's ID cards and can ban someone for good must be identifiable by name and document.
+
+## Rules that don't check themselves get forgotten
+
+The broadest lesson isn't about the domain. Every project convention that matters has a test watching it, not just a paragraph explaining it:
+
+- A new queue needs a worker reading it. A test checks that.
+- A new webhook from an outside server has to get through the pre-launch gate. A test checks that.
+- Validation messages must read as correct Spanish, articles included. A test checks that.
+- A column holding sensitive data is encrypted. A test checks that.
+
+Rules written in a document last as long as the memory of whoever wrote them. Rules that break the build last as long as the project.
+
+## By the numbers
+
+<StatGrid client:visible lang="en" />
+
+## What I take away
+
+If I had to keep a single idea: **context is part of the architecture**. Almost none of these decisions is the one I'd make for a marketplace in another country, and almost all of them would be a mistake there. Charging with receipts, asking instead of believing, hosting in-house what is usually rented: none of that comes from a patterns book. It comes from looking at where the system will live and who will use it.
+
+RedVentas opens on January 1. Whatever comes next, what holds up and what has to be rebuilt, I'll write about here.
