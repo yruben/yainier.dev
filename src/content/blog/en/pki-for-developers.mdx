@@ -9,6 +9,9 @@ category: "Security"
 tags: ["security", "pki", "certificates", "digital-signature"]
 ---
 
+import MessageFlow from '../../../components/blog/pki/MessageFlow';
+
+
 # Digital Certificates and PKI Explained for Developers
 
 Every time you open a site over HTTPS, sign a document electronically or authenticate a service with mTLS, you rely on a **Public Key Infrastructure (PKI)**. After working on a PKI implementation and on platforms that depend on digital signatures, I realized many developers use certificates daily without a clear mental model of how they work. Let's fix that.
@@ -51,6 +54,12 @@ Private keys get lost or compromised. That is why a PKI must be able to **revoke
 
 A validation that doesn't check revocation is incomplete.
 
+## All together: an HTTPS request
+
+The pieces above come together every time you open a page over HTTPS. Before sending anything, the browser asks the server for its certificate, validates the chain, checks that it has not been revoked and makes sure that whoever is answering holds the private key:
+
+<MessageFlow client:visible flow="https" lang="en" />
+
 ## Digital signatures in practice
 
 Signing a document does not mean encrypting the whole document with your private key. The process is:
@@ -60,6 +69,8 @@ Signing a document does not mean encrypting the whole document with your private
 3. Attach the signature and the certificate.
 
 The verifier recomputes the hash, checks the signature with the public key in the certificate and validates the certificate's chain. The result guarantees **integrity**, **authenticity** and **non-repudiation**.
+
+<MessageFlow client:visible flow="signature" lang="en" />
 
 ## Tips from the trenches
 
