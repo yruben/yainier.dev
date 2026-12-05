@@ -1,0 +1,98 @@
+---
+title: "“The AI told me so”: why that phrase should worry your development team"
+pubDate: 2026-12-05T12:00:00Z
+description: "AI speeds up software development, but it also creates dependence. What the research says, and seven practices so your team doesn't lose its judgment."
+author: "Yainier Martínez Ruben"
+authorImage: "/profile_new.webp"
+image: "/blog/ai-told-me-so-cover-en.webp"
+category: "Artificial Intelligence"
+tags: ["ai", "teams", "software-development", "productivity", "quality"]
+---
+
+import QuizScores from '../../../components/blog/ai-dependence/QuizScores';
+import PerceptionGap from '../../../components/blog/ai-dependence/PerceptionGap';
+import SecureDots from '../../../components/blog/ai-dependence/SecureDots';
+import PhraseSwap from '../../../components/blog/ai-dependence/PhraseSwap';
+
+
+A phrase started to come up again and again in my team's meetings: “The AI told me so.” It appeared when someone defended a technical decision, explained a bug or justified a change in the code. At first it seemed harmless. Later I understood it was a warning sign.
+
+**Developer dependence on AI** doesn't show up in speed. Quite the opposite: the team ships faster than ever. It shows up when you ask “why does it work this way?” and nobody can answer without opening the assistant.
+
+This article sums up what recent research says and proposes concrete practices for using AI without losing your judgment.
+
+## The problem isn't the tool, it's the authority
+
+Psychology has a name for this: **automation bias**. It is the tendency to trust what an automated system says more than your own judgment.
+
+“The AI told me so” changes the underlying question. The discussion is no longer about whether something is correct, but about who said it. And that is a problem of responsibility. AI can write the code, but it doesn't answer to the customer when it fails in production. That is still the team's job.
+
+## What the evidence says
+
+### People understand less of the code they write
+
+In January 2026, Anthropic published a controlled trial with 52 developers, mostly junior, who were learning a Python library they didn't know. Those who used AI scored 17% lower on a quiz about concepts they had used minutes earlier ([Anthropic](https://www.anthropic.com/research/AI-assistance-coding-skills)). The AI group averaged 50% against 67% for the group that coded by hand, and the widest gap was in the debugging questions ([InfoQ](https://www.infoq.com/news/2026/02/ai-coding-skill-formation/)).
+
+The most revealing part is that the time saved was not statistically significant ([research paper on arXiv](https://arxiv.org/html/2601.20245v2)). In other words, learning was lost without gaining real speed.
+
+But there is an important nuance. Not everyone who used AI did badly. Those who used it to ask conceptual questions scored 65% or more, while those who delegated code generation to it ended up below 40% ([InfoQ](https://www.infoq.com/news/2026/02/ai-coding-skill-formation/)). The problem isn't using AI. It's how you use it.
+
+<QuizScores client:visible lang="en" />
+
+### The feeling of speed is misleading
+
+METR, an independent research organization, studied 16 experienced developers working on 246 real tasks in open-source projects they knew inside out. With AI, they took 19% longer ([METR](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/)).
+
+Before the study they expected to save 24% of their time. And after finishing, they still believed AI had made them 20% faster ([Carnegie Mellon University](https://kitchingroup.cheme.cmu.edu/s26-06643/optional/ai-human-factors/ai-human-factors.html)). The slowdown came from the time spent reviewing and fixing what the model suggested ([Reuters](https://www.reuters.com/business/ai-slows-down-some-experienced-software-developers-study-finds-2025-07-10/)).
+
+<PerceptionGap client:visible lang="en" />
+
+There is an even more telling fact. In the 2026 follow-up, METR couldn't get a reliable estimate, partly because many developers refused to take part: they weren't willing to work without AI ([arXiv](https://arxiv.org/html/2606.20882v1)). That, in itself, is a measure of dependence.
+
+### Confidence grows faster than quality
+
+A Stanford study found that participants with access to an AI assistant wrote significantly less secure code. They were also more likely to believe their code was secure ([arXiv](https://arxiv.org/html/2211.03622v2)). On one of the tasks, only 3% of the AI group wrote a secure solution, against 21% of the control group ([ar5iv](https://ar5iv.labs.arxiv.org/html/2211.03622)).
+
+<SecureDots client:visible lang="en" />
+
+That is the real risk of “the AI told me so”: it's not just that the machine gets it wrong, it's that the person stops doubting.
+
+## Seven practices to get your judgment back
+
+Banning AI is not the answer. It's a valuable tool and the team will keep using it. The goal is for the team to use it responsibly. These are the practices I recommend:
+
+1. **The author answers for the code.** Whoever opens the change is responsible for it, no matter who generated it. “The AI said so” is not a valid justification in a review.
+
+2. **Explain it before you merge it.** If the developer can't explain what the change does and why, the change doesn't go in. It's the simplest rule and the most effective one.
+
+3. **Evidence, not authority.** Replace “the AI says X” with “the AI proposes X, and I checked it with tests, documentation or by running it”. Also verify that the suggested libraries and functions actually exist.
+
+4. **Small changes.** A change of a few hundred lines can be reviewed carefully. One of thousands of lines generated in minutes cannot. Put a limit on the size of each delivery.
+
+5. **Human review where there is risk.** Payments, security, personal data and everything the customer sees must go through human review. AI can do a first pass, but not the final approval.
+
+6. **Use AI to ask, not just to produce.** Anthropic's study shows that those who ask “why” learn far more than those who ask for finished code. Alternate tasks with and without the assistant, and practice debugging unaided from time to time. This is key for junior profiles.
+
+7. **Measure outcomes, not volume.** Value features delivered and working, not lines of code or the number of prompts sent to the assistant.
+
+## How to bring it up with the team
+
+How you frame it matters as much as the rules. If it sounds like punishment, the team will hide its use of AI. If it sounds like a professional standard, the team will adopt it.
+
+My proposal is to present AI as what it is: a fast but fallible collaborator. And to replace the phrase “the AI told me so” with one question in every review:
+
+**“What did you check to confirm this is correct?”**
+
+<PhraseSwap client:visible lang="en" />
+
+Over time, watch a single signal: whether your team can debug a problem without opening the assistant. If it can, AI is empowering it. If it can't, AI is replacing it.
+
+## Conclusion
+
+AI doesn't take responsibility away from anyone. The speed it brings is real in many tasks, but the research shows it comes at a price when it's used as a substitute for thinking: people understand less, debug worse and trust more than they should.
+
+The good news is that the same study that detected the problem also found the solution. Developers who use AI to understand, and not just to produce, keep their skills. That is the team worth building.
+
+---
+
+Have you heard “the AI told me so” on your team? I'd like to know how you're handling it.
