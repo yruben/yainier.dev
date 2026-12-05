@@ -9,6 +9,9 @@ category: "Seguridad"
 tags: ["seguridad", "pki", "certificados", "firma-digital"]
 ---
 
+import MessageFlow from '../../../components/blog/pki/MessageFlow';
+
+
 # Certificados digitales y PKI explicados para desarrolladores
 
 Cada vez que abres un sitio por HTTPS, firmas un documento electrónicamente o autenticas un servicio con mTLS, dependes de una **Infraestructura de Clave Pública (PKI)**. Después de trabajar en la implementación de una PKI y en plataformas que dependen de la firma digital, me di cuenta de que muchos desarrolladores usan certificados a diario sin tener un modelo mental claro de cómo funcionan. Vamos a solucionarlo.
@@ -51,6 +54,12 @@ Las claves privadas se pierden o se comprometen. Por eso una PKI debe poder **re
 
 Una validación que no comprueba la revocación está incompleta.
 
+## Todo junto: una petición HTTPS
+
+Las piezas anteriores se ven juntas cada vez que abres una página por HTTPS. Antes de enviar nada, el navegador le pide al servidor su certificado, valida la cadena, comprueba que no esté revocado y se asegura de que quien responde tiene la clave privada:
+
+<MessageFlow client:visible flow="https" lang="es" />
+
 ## La firma digital en la práctica
 
 Firmar un documento no significa cifrar todo el documento con tu clave privada. El proceso es:
@@ -60,6 +69,8 @@ Firmar un documento no significa cifrar todo el documento con tu clave privada. 
 3. Adjuntar la firma y el certificado.
 
 Quien verifica recalcula el hash, comprueba la firma con la clave pública del certificado y valida la cadena del certificado. El resultado garantiza **integridad**, **autenticidad** y **no repudio**.
+
+<MessageFlow client:visible flow="signature" lang="es" />
 
 ## Consejos desde la trinchera
 
