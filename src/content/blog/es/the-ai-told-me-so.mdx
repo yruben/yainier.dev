@@ -1,0 +1,98 @@
+---
+title: "«Me lo dice la IA»: por qué esa frase debe preocupar a tu equipo de desarrollo"
+pubDate: 2026-12-05T12:00:00Z
+description: "La IA acelera el desarrollo de software, pero también crea dependencia. Qué dice la investigación y siete prácticas para que tu equipo no pierda el criterio."
+author: "Yainier Martínez Ruben"
+authorImage: "/profile_new.webp"
+image: "/blog/ai-told-me-so-cover-es.webp"
+category: "Inteligencia Artificial"
+tags: ["ia", "equipos", "desarrollo-de-software", "productividad", "calidad"]
+---
+
+import QuizScores from '../../../components/blog/ai-dependence/QuizScores';
+import PerceptionGap from '../../../components/blog/ai-dependence/PerceptionGap';
+import SecureDots from '../../../components/blog/ai-dependence/SecureDots';
+import PhraseSwap from '../../../components/blog/ai-dependence/PhraseSwap';
+
+
+En las reuniones de mi equipo empezó a repetirse una frase: «Me lo dice la IA». Aparecía cuando alguien defendía una decisión técnica, explicaba un error o justificaba un cambio en el código. Al principio parecía inofensiva. Después entendí que era una señal de alerta.
+
+La **dependencia de la IA en desarrolladores** no se nota en la velocidad. Al contrario: el equipo entrega más rápido que nunca. Se nota cuando preguntas «¿por qué funciona así?» y nadie puede responder sin abrir el asistente.
+
+Este artículo resume lo que dice la investigación reciente y propone prácticas concretas para usar la IA sin perder el criterio.
+
+## El problema no es la herramienta, es la autoridad
+
+En psicología existe un nombre para esto: **sesgo de automatización**. Es la tendencia a confiar más en lo que dice un sistema automático que en el propio juicio.
+
+«Me lo dice la IA» cambia la pregunta de fondo. Ya no se discute si algo es correcto, sino quién lo dijo. Y eso es un problema de responsabilidad. La IA puede escribir el código, pero no responde ante el cliente cuando falla en producción. Eso sigue siendo trabajo del equipo.
+
+## Lo que dice la evidencia
+
+### Se entiende menos el código que se escribe
+
+En enero de 2026, Anthropic publicó un ensayo controlado con 52 desarrolladores, en su mayoría junior, que aprendían una librería de Python que no conocían. Quienes usaron IA obtuvieron un 17% menos en un examen sobre conceptos que habían usado minutos antes ([Anthropic](https://www.anthropic.com/research/AI-assistance-coding-skills)). El grupo con IA promedió un 50% frente al 67% del grupo que programó a mano, y la mayor brecha estuvo en las preguntas de depuración ([InfoQ](https://www.infoq.com/news/2026/02/ai-coding-skill-formation/)).
+
+Lo más revelador es que la ganancia de tiempo no fue estadísticamente significativa ([artículo de investigación en arXiv](https://arxiv.org/html/2601.20245v2)). Es decir, se perdió aprendizaje sin ganar velocidad real.
+
+Pero hay un matiz importante. No todos los que usaron IA salieron mal. Quienes la usaron para hacer preguntas conceptuales puntuaron un 65% o más, mientras que quienes le delegaron la generación de código quedaron por debajo del 40% ([InfoQ](https://www.infoq.com/news/2026/02/ai-coding-skill-formation/)). El problema no es usar IA. Es la forma de usarla.
+
+<QuizScores client:visible lang="es" />
+
+### La sensación de velocidad engaña
+
+METR, una organización de investigación independiente, estudió a 16 desarrolladores experimentados trabajando en 246 tareas reales de proyectos de código abierto que conocían a fondo. Con IA, tardaron un 19% más ([METR](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/)).
+
+Antes del estudio esperaban ahorrar un 24% del tiempo. Y después de terminar, seguían creyendo que la IA los había hecho un 20% más rápidos ([Carnegie Mellon University](https://kitchingroup.cheme.cmu.edu/s26-06643/optional/ai-human-factors/ai-human-factors.html)). La lentitud venía del tiempo dedicado a revisar y corregir lo que sugería el modelo ([Reuters](https://www.reuters.com/business/ai-slows-down-some-experienced-software-developers-study-finds-2025-07-10/)).
+
+<PerceptionGap client:visible lang="es" />
+
+Hay un dato todavía más elocuente. En el seguimiento de 2026, METR no pudo obtener una estimación fiable, en parte porque muchos desarrolladores se negaron a participar: no estaban dispuestos a trabajar sin IA ([arXiv](https://arxiv.org/html/2606.20882v1)). Eso, en sí mismo, es una medida de dependencia.
+
+### La confianza crece más rápido que la calidad
+
+Un estudio de Stanford encontró que los participantes con acceso a un asistente de IA escribían código significativamente menos seguro. Además, eran más propensos a creer que su código era seguro ([arXiv](https://arxiv.org/html/2211.03622v2)). En una de las tareas, solo el 3% del grupo con IA escribió una solución segura, frente al 21% del grupo de control ([ar5iv](https://ar5iv.labs.arxiv.org/html/2211.03622)).
+
+<SecureDots client:visible lang="es" />
+
+Ese es el riesgo real de «me lo dice la IA»: no solo se equivoca la máquina, sino que la persona deja de dudar.
+
+## Siete prácticas para recuperar el criterio
+
+Prohibir la IA no es la respuesta. Es una herramienta valiosa y el equipo la seguirá usando. La meta es que la use con responsabilidad. Estas son las prácticas que recomiendo:
+
+1. **El autor responde por el código.** Quien abre el cambio es responsable de él, sin importar quién lo generó. «Lo dijo la IA» no es una justificación válida en una revisión.
+
+2. **Explícalo antes de fusionarlo.** Si el desarrollador no puede explicar qué hace el cambio y por qué, el cambio no entra. Es la regla más simple y la más efectiva.
+
+3. **Evidencia, no autoridad.** Cambia «la IA dice X» por «la IA propone X, y lo comprobé con pruebas, documentación o ejecución». Verifica también que las librerías y funciones sugeridas existan de verdad.
+
+4. **Cambios pequeños.** Un cambio de unos cientos de líneas se puede revisar con atención. Uno de miles de líneas generado en minutos, no. Pon un límite al tamaño de cada entrega.
+
+5. **Revisión humana donde hay riesgo.** Pagos, seguridad, datos personales y todo lo que ve el cliente deben pasar por revisión humana. La IA puede hacer una primera pasada, pero no la aprobación final.
+
+6. **Usa la IA para preguntar, no solo para producir.** El estudio de Anthropic muestra que quienes preguntan «por qué» aprenden mucho más que quienes piden código terminado. Alterna tareas con y sin asistente, y practica la depuración sin ayuda de vez en cuando. Esto es clave para los perfiles junior.
+
+7. **Mide resultados, no volumen.** Valora funcionalidades entregadas y funcionando, no líneas de código ni cantidad de consultas al asistente.
+
+## Cómo hablarlo con el equipo
+
+La forma de plantearlo importa tanto como las reglas. Si suena a castigo, el equipo esconderá su uso de la IA. Si suena a estándar profesional, lo adoptará.
+
+Mi propuesta es presentar la IA como lo que es: un colaborador rápido pero falible. Y reemplazar la frase «me lo dice la IA» por una pregunta en cada revisión:
+
+**«¿Qué comprobaste para confirmar que esto es correcto?»**
+
+<PhraseSwap client:visible lang="es" />
+
+Con el tiempo, observa una sola señal: si tu equipo puede depurar un problema sin abrir el asistente. Si puede, la IA lo está potenciando. Si no puede, lo está sustituyendo.
+
+## Conclusión
+
+La IA no le quita la responsabilidad a nadie. La velocidad que aporta es real en muchas tareas, pero la investigación muestra que tiene un precio cuando se usa como sustituto del pensamiento: se entiende menos, se depura peor y se confía más de lo debido.
+
+La buena noticia es que el mismo estudio que detectó el problema también encontró la solución. Los desarrolladores que usan la IA para entender, y no solo para producir, mantienen sus habilidades. Ese es el equipo que vale la pena construir.
+
+---
+
+¿Has escuchado «me lo dice la IA» en tu equipo? Me interesa saber cómo lo estás abordando.
