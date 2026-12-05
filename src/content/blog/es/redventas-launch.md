@@ -9,7 +9,7 @@ category: "RedVentas"
 tags: ["redventas", "cuba", "marketplace", "emprendimiento", "lanzamiento"]
 ---
 
-El 1 de enero de 2027 abre [RedVentas](https://redventas.com), un sitio para comprar y vender en Cuba. Llevo siete meses construyéndolo, y este artículo es para quien tiene un negocio o se gana la vida transportando: qué va a encontrar ahí dentro, qué no, y por qué conviene entrar al principio.
+El 1 de enero de 2027 abre [RedVentas](https://redventas.com), un sitio para comprar y vender en Cuba. Llevo un tiempo construyéndolo, y este artículo es para quien tiene un negocio o se gana la vida transportando: qué va a encontrar ahí dentro, qué no, y por qué conviene entrar al principio.
 
 ## El problema que ya conoces
 
