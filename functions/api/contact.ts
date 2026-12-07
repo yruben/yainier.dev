@@ -1,16 +1,20 @@
 import { Resend } from 'resend'
 import type { Env, PagesFunction } from '../_types'
+import { inspect, isCrossSite } from '../_spam'
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     try {
         const formData = await request.formData()
 
         // Honeypot anti-spam: pretend it worked so bots don't retry
-        if (formData.get('_honey')) {
-            return new Response(
+        const pretendSent = () =>
+            new Response(
                 JSON.stringify({ success: true, message: 'Message sent successfully' }),
                 { status: 200, headers: { 'Content-Type': 'application/json' } }
             )
+
+        if (formData.get('_honey') || isCrossSite(request)) {
+            return pretendSent()
         }
 
         const field = (key: string) => formData.get(key)?.toString().trim().slice(0, 5000) ?? ''
@@ -23,6 +27,17 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
             return new Response(
                 JSON.stringify({ success: false, message: 'Missing required fields' }),
                 { status: 400, headers: { 'Content-Type': 'application/json' } }
+            )
+        }
+
+        const verdict = inspect({ name, email, message })
+        if (verdict === 'probe') {
+            return pretendSent()
+        }
+        if (verdict === 'invalid') {
+            return new Response(
+                JSON.stringify({ success: false, message: 'Invalid email or message too short' }),
+                { status: 422, headers: { 'Content-Type': 'application/json' } }
             )
         }
 
