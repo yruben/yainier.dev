@@ -113,6 +113,7 @@ export default function ContactForm({ lang, trans, idPrefix, onSuccess }: Contac
                     id={`${idPrefix}-message`}
                     rows={5}
                     required
+                    minLength={20}
                     placeholder={trans.messagePlaceholder}
                     className={`${inputClass} resize-none`}
                 ></textarea>

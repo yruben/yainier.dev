@@ -1,5 +1,6 @@
 import { Resend } from 'resend'
 import type { Env, PagesFunction } from '../_types'
+import { inspect, isCrossSite } from '../_spam'
 
 const MAX_FIELD_LENGTH = 5000
 
@@ -14,7 +15,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     }
 
     // Anti-spam honeypot: pretend it worked so bots don't retry
-    if (data.get('_honey')) {
+    if (data.get('_honey') || isCrossSite(request)) {
         return redirect('/gracias-hire')
     }
 
@@ -28,6 +29,14 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     const timeline = field('timeline')
 
     if (!name || !email || !projectType || !description || !budget || !timeline) {
+        return redirect('/hire-me?error=1')
+    }
+
+    const verdict = inspect({ name, email, message: description })
+    if (verdict === 'probe') {
+        return redirect('/gracias-hire')
+    }
+    if (verdict === 'invalid') {
         return redirect('/hire-me?error=1')
     }
 
